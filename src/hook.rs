@@ -60,6 +60,18 @@ impl Brain for Helper<'_> {
     }
 }
 
+/// How close each note is to a search on the page. The page asks with no text when the search opens, which
+/// wakes the helper; until it is ready the page finds by words alone.
+pub fn near(store: &Path, text: &str) -> Option<Near> {
+    if text.is_empty() {
+        if !awake(store) {
+            start_helper();
+        }
+        return None;
+    }
+    Helper(store).similar(text)
+}
+
 /// Whether the meaning helper is running and answers.
 pub fn awake(store: &Path) -> bool {
     ask(store, &json!({})).is_some()

@@ -107,7 +107,7 @@ async function withPage(steps) {
   };
   try { await steps(call, token); } finally { await closed; } // setup cannot replace a program that is still running
 }
-const ROUTES = [["GET", "/api/stamp"], ["GET", "/api/helper"], ["POST", "/api/helper"], ["POST", "/api/pick"]];
+const ROUTES = [["GET", "/api/stamp"], ["GET", "/api/helper"], ["POST", "/api/helper"], ["POST", "/api/pick"], ["POST", "/api/find"]];
 test("the new routes are as private as the old ones, and say when there is no code helper", async () => {
   await withPage(async (call, token) => {
     for (const [method, route] of ROUTES) {
@@ -121,6 +121,7 @@ test("the new routes are as private as the old ones, and say when there is no co
     fs.appendFileSync(path.join(root, "memory", "invoices.md"), "\nOne more line.\n"); assert.notEqual((await call("/api/stamp")).body.stamp, first, "an edited note is noticed");
     assert.deepEqual((await call("/api/helper")).body, { installed: false, everywhere: false, projects: [] });
     for (const r of [await call("/api/helper", { folder: H, on: true }), await call("/api/pick", "")]) { assert.equal(r.status, 400); assert.match(r.body.error, /isn't installed/); }
+    for (const ask of [{ text: "invoices" }, { text: "" }, "not json"]) assert.deepEqual((await call("/api/find", ask)).body, { on: false, near: null }, "without meaning search the page finds by words alone");
     assert.equal((await call("/api/helper", "not json")).status, 400);
   });
 });

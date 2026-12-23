@@ -17,6 +17,7 @@ Since the first private build:
 - More kinds of keys, and password labels in more languages, are recognised.
 - Removing Threadline also closes its page.
 - A new design for the page, which notices by itself when a note changes.
+- Search opens over the page and also finds notes about a similar idea when meaning search is on.
 - `setup --notes` uses a folder of notes you already have, and removing never deletes it.
 - The page can switch an optional code helper (Serena, Windows) on or off for each project.
 - A note is rewritten only when something about it changes, and header lines Threadline does not know are kept.

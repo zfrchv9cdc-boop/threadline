@@ -56,12 +56,7 @@ h1{font:600 36px/1.15 var(--serif);letter-spacing:-.015em;text-wrap:balance}
 #sub .link{font-size:20px;line-height:1.3}
 .hrow{display:flex;flex-wrap:wrap;align-items:flex-start}
 .hrow h1{flex:1;min-width:0}
-/* Keeps its place where there is nothing to search, so the heading never shifts between pages */
-.find-btn{margin-top:-1px}.find-btn[hidden]{display:flex!important;visibility:hidden}
-/* The search field opens on its own line under the heading, so the heading never moves. Closed, it takes no room at all. */
-.hfind{order:3;flex:0 0 100%;height:0;opacity:0;visibility:hidden;overflow:hidden;transition:height 130ms var(--out),opacity 130ms var(--out),visibility 130ms}
-.hfind.open{height:64px;opacity:1;visibility:visible;transition:height var(--calm) var(--out),opacity var(--calm) var(--out)}
-.hfind input{margin-top:16px;min-height:46px;height:48px;padding:10px 16px;outline-offset:-3px}
+.find-btn{margin-top:-1px}
 h2{font:600 20px/1.3 var(--serif);margin:44px 0 8px}
 h3{font:600 17px/1.3 var(--serif)}
 .intro{margin:0 0 20px;color:var(--soft);max-width:40em;text-wrap:pretty}
@@ -222,6 +217,22 @@ dialog[open]::backdrop{transition:opacity var(--calm) var(--out),display var(--c
 dialog:not([open])::backdrop{opacity:0;pointer-events:none}
 dialog h2{margin:0 0 18px;font-size:26px;line-height:1.2}
 dialog p{text-wrap:pretty}
+/* Search: a round field over the blurred page, with what it finds just below. The field keeps its place while results come and go. */
+#seek{width:min(660px,calc(100vw - 32px));max-width:none;height:auto;max-height:none;margin:clamp(20px,13dvh,130px) auto auto;padding:4px;overflow:visible;background:none;box-shadow:none}
+#seek::backdrop{background:light-dark(#f4f4f58c,#1515178c);backdrop-filter:blur(14px)}
+.seek-field{display:flex;align-items:center;gap:14px;height:64px;padding:0 10px 0 24px;border:1px solid var(--line);border-radius:32px;background:var(--raise);box-shadow:0 2px 6px #0001,0 16px 40px #0002;color:var(--soft);transition:border-color var(--quick) var(--out)}
+.seek-field:focus-within{border-color:var(--edge)}
+.seek-field input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:var(--ink);font-size:20px;outline:none}
+.seek-res{position:relative;margin-top:14px;max-height:calc(100dvh - clamp(20px,13dvh,130px) - 64px - 14px - 32px);overflow-y:auto;overscroll-behavior:contain;padding:10px;border:1px solid var(--line);border-radius:28px;background:var(--raise);box-shadow:0 2px 6px #0001,0 16px 40px #0002;transition:opacity var(--calm) var(--out),transform var(--calm) var(--out)}
+@starting-style{.seek-res{opacity:0;transform:translateY(-6px)}}
+.seek-res h3{padding:10px 14px 6px;color:var(--soft);font:500 15px/1.4 Familjen,"Segoe UI",sans-serif}
+.hit{position:relative;padding:12px 16px 12px 46px;border-radius:18px;cursor:pointer;transition:background-color var(--quick) var(--out)}
+.hit::before{content:"";box-sizing:border-box;position:absolute;left:16px;top:17px;width:16px;height:16px;border-radius:50%;background:var(--thread)}
+.hit.wait::before{background:none;border:3px solid var(--thread)}.hit.past::before{background:none;border:2px solid var(--faint)}
+.hit[aria-selected=true]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hit .say{font-size:18px}.hit p+p{margin-top:2px;color:var(--soft);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.hit mark{padding:0 1px}
+.seek-none{padding:14px 16px;color:var(--soft)}
 /* The page behind an open dialog stays still */
 html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
 /* The choice menus. Where the browser supports it, the menu matches the fields. On a window wide enough it opens to the right of the dialog, beside the field, top aligned with it. With no room there it opens below, else above (see @position-try below). It scrolls. */
@@ -314,6 +325,8 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
  .sleep{padding:64px 22px}
  dialog{width:calc(100vw - 32px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;padding:24px 22px}
+ #seek{width:calc(100vw - 24px);max-height:none;margin-top:calc(12px + env(safe-area-inset-top));padding:0;overflow:visible}
+ .seek-field{height:58px;padding-left:20px}.seek-field input{font-size:18px}.seek-res{max-height:calc(100dvh - 58px - 14px - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:24px}
  dialog h2{font-size:24px}
  .ask{padding:22px 18px}.ask .say{font-size:23px}
  .yn{flex-direction:column;align-items:stretch;gap:10px}
@@ -358,7 +371,7 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
   <p class="tag">The memories I have about you, and how to change them.</p>
  </aside>
  <main id="list" tabindex="-1">
-  <header class="head"><div class="hrow"><h1 id="hello"></h1><div class="hfind" id="find" role="search"><input id="q" type="search" placeholder="Find something I remember" aria-label="Find something I remember" autocomplete="off"></div><button class="icon-btn find-btn" id="fbtn" type="button" aria-expanded="false" aria-controls="find" aria-label="Find something I remember" title="Find something I remember" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.5 15.5L20 20"/></svg></button></div><p id="sub"></p></header>
+  <header class="head"><div class="hrow"><h1 id="hello"></h1><button class="icon-btn find-btn" id="fbtn" type="button" aria-haspopup="dialog" aria-label="Find something I remember" title="Find something I remember" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.5 15.5L20 20"/></svg></button></div><p id="sub"></p></header>
   <div id="out"></div>
  </main>
  <nav id="bar" class="bar" aria-label="Pages"></nav>
@@ -382,6 +395,10 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
  <p class="err" id="f-err" role="alert" hidden></p>
  <div class="end"><button type="button" class="btn" data-close>Cancel</button><button class="btn main">Save</button></div>
 </form></dialog>
+<dialog id="seek" aria-label="Find something I remember">
+ <div class="seek-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.5 15.5L20 20"/></svg><input id="q" type="text" enterkeyhint="search" maxlength="200" placeholder="Find something I remember" aria-label="Find something I remember" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><button class="icon-btn" type="button" data-close aria-label="Close search" title="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="seek-res" id="hits" role="listbox" aria-label="Memories found" hidden></div><p class="vh" id="found" role="status"></p>
+</dialog>
 <dialog id="sure" aria-labelledby="st"><h2 id="st">Erase this for good?</h2><p id="sx"></p><div class="end"><button class="btn" data-close autofocus>No, keep it</button><button class="btn warn" id="s-ok">Yes, erase it</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script nonce="__NONCE__">
@@ -506,12 +523,12 @@ function threadline(L,how){const cw=$("#out").clientWidth||640,span=Math.max(cw,
   knots.forEach((b,k)=>{const from=was.get(L[k].slug),dx=from-x(k);if(from===undefined)move(b,[{opacity:0},{opacity:1}],200);else if(Math.abs(dx)>1)move(b,[{transform:`translateX(${dx}px)`},{transform:"none"}],280,GLIDE)})});
  return h("section",{class:"threadline","aria-label":"Your memories, oldest to newest"},h("p",{class:"tl-help"},"Each knot is one thing I remember, from oldest to newest. A filled knot is sure. An open knot on a dashed thread is still waiting for your answer."),h("div",{class:"tl"},track),h("div",{class:"tl-dates"},h("span",{},dy.format(L[0].created)),L.length>1?h("span",{},dy.format(L.at(-1).created)):null),read)}
 // Goes to a memory on whichever page it is listed, and highlights it.
-function jump(i){const want=asks(i)?"ask":mistake(i)?"oops":"know",sel=`[data-slug="${CSS.escape(i.slug)}"]`,moved=tab!==want||!$(sel);
+function jump(i){const want=i.status==="archived"?"bin":asks(i)?"ask":mistake(i)?"oops":"know",sel=`[data-slug="${CSS.escape(i.slug)}"]`,moved=tab!==want||!$(sel);
  // A page change goes straight there; within the same page the list scrolls smoothly (at once when motion is reduced)
- if(moved){tab=want;open=null;$("#q").value="";closeFind(false);render()}
+ if(moved){tab=want;open=null;render()}
  const el=$(sel);if(!el)return;el.tabIndex=-1;el.classList.add("flash");el.scrollIntoView({block:"center",behavior:moved||calm()?"auto":"smooth"});el.focus({preventScroll:true});setTimeout(()=>el.classList.remove("flash"),2200)}
 
-const go=(k,to)=>{tab=k;open=null;$("#q").value="";closeFind(false);render();if(k==="helper")helper();scrollTo(0,0);(to?$(to):[...document.querySelectorAll(`[data-tab=${k}]`)].find(b=>b.getClientRects().length))?.focus()};
+const go=(k,to)=>{tab=k;open=null;render();if(k==="helper")helper();scrollTo(0,0);(to?$(to):[...document.querySelectorAll(`[data-tab=${k}]`)].find(b=>b.getClientRects().length))?.focus()};
 // The menu is built once, so the selected surface can glide and focus is never lost.
 let shown="";
 function place(host,still){const c=host.querySelector("[aria-current]"),p=host.firstChild;if(!c||!p||!c.offsetWidth)return;p.classList.toggle("still",still||!p.style.width);p.style.width=c.offsetWidth+"px";p.style.height=c.offsetHeight+"px";p.style.transform=`translate(${c.offsetLeft}px,${c.offsetTop}px)`}
@@ -526,18 +543,16 @@ function render(flow=false){const know=D.items.filter(i=>knows(i)&&!i.reason),qs
  if(tab==="helper"){$("#hello").textContent="Code helper";$("#sub").textContent=HELP}
  else{$("#hello").textContent=all?n(all,"I have one memory derived from working with you","I have # memories derived from working with you"):"I'm ready to get to know you";
   $("#sub").replaceChildren(nq?h("button",{class:"link",onclick:()=>go("ask")},n(nq,"I have a question for you","I have # questions for you")):all?"There's nothing I need to ask you right now.":"Tell me how you like things done, or just use me as usual. I'll learn as we go.")}
- const w=$("#q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),hit=i=>{i._s??=[say(i),i.title,i.body,i.quote,i.mistake,i.note,i.project&&base(i.project)].join(" ").toLowerCase();return w.every(x=>i._s.includes(x))};
  const at=k=>PAGES.findIndex(p=>p[0]===k),how=tab!==shown?"page":flow?"list":"",dir=shown&&how==="page"?Math.sign(at(tab)-at(shown)):0;drawNav(nq);shown=tab;if(how==="page"&&title&&title!==$("#hello").textContent)move($(".head"),[{opacity:0},{opacity:1}],200);
- const can=!(tab==="ask"||tab==="oops"||tab==="helper")&&((tab==="know"?all:bin.length)>=4||!!w.length);fbtn.hidden=!can;if(!can)closeFind(false);
- const ph=tab==="bin"?"Find something I forgot":"Find something I remember";$("#q").placeholder=ph;$("#q").setAttribute("aria-label",ph);fbtn.setAttribute("aria-label",ph);fbtn.title=ph;
+ fbtn.hidden=!D.items.length;
  if(tab==="helper"){drawHelper();if(how==="page")move($("#out"),[{opacity:0,transform:`translateY(${dir*8}px)`},{opacity:1,transform:"none"}],200);return}
  places();
  const none=(a,b)=>[h("div",{class:"none"},h("p",{class:"say"},a),h("p",{},b))],sort=(x,y)=>y.pinned-x.pinned||(y.reviewed||y.created)-(x.reviewed||x.created),O=$("#out");let k;
  if(tab==="ask")k=nq?[h("p",{class:"intro"},"Your answer decides whether I use these."),...qs.sort((a,b)=>!!b.reason-!!a.reason||b.created-a.created).map(ask),...D.moments.map(moment),...D.repeats.map(again)]:none("Nothing to ask you","When I notice something but I'm not sure about it, I'll ask you here before I count on it.");
  else if(tab==="oops"){const x=D.items.filter(i=>knows(i)&&mistake(i)).sort(sort),m=qs.filter(mistake).length;k=[...(x.length?[h("p",{class:"intro"},"These went wrong before. Here is what I do now instead."),...x.map(item)]:none(m?"Nothing I'm sure of yet":"No mistakes noted yet","When I get something wrong and you correct me, you'll see here what I do differently.")),m?h("p",{class:"intro"},n(m,"I think I've learned one more thing from a mistake. ","I think I've learned # more things from mistakes. "),h("button",{class:"link",onclick:()=>go("ask")},n(m,"Check if it's right","Check if they're right"))):null].filter(Boolean)}
- else if(tab==="bin"){const x=bin.filter(hit).sort((a,b)=>(b.history.at(-1)?.at||0)-(a.history.at(-1)?.at||0));k=x.length?[h("p",{class:"intro"},"I don't use anything on this page. You can bring something back or erase it for good."),...x.map(lost)]:w.length?none("I couldn't find that","Try a different word."):none("Nothing here","When you ask me to forget something, it waits here in case you change your mind.")}
- else{const x=D.items.filter(i=>knows(i)&&(w.length||!mistake(i))).filter(hit).sort(sort);k=x.length?groups(x):w.length?none("I don't remember anything about that","Try a different word, or tell me about it."):none("I don't know much about you yet","Tell me one thing you like, such as “Keep answers short”.");
-  if(!w.length&&all)k.unshift(threadline(D.items.filter(knows).sort((a,b)=>a.created-b.created),how))}
+ else if(tab==="bin"){const x=bin.sort((a,b)=>(b.history.at(-1)?.at||0)-(a.history.at(-1)?.at||0));k=x.length?[h("p",{class:"intro"},"I don't use anything on this page. You can bring something back or erase it for good."),...x.map(lost)]:none("Nothing here","When you ask me to forget something, it waits here in case you change your mind.")}
+ else{const x=D.items.filter(i=>knows(i)&&!mistake(i)).sort(sort);k=x.length?groups(x):none("I don't know much about you yet","Tell me one thing you like, such as “Keep answers short”.");
+  if(all)k.unshift(threadline(D.items.filter(knows).sort((a,b)=>a.created-b.created),how))}
  swap(O,k,how,dir)}
 function places(){$("#t-where").hidden=!D.projects.length;fill($("#t-scope"),$("#t-scope").value)}
 // Each project shows its folder name. If two share one, each shows the least of its path that tells it apart (for example "work/app" and "old/app").
@@ -553,7 +568,7 @@ function fill(s,v){const L=labels(D.projects),opts=[h("option",{value:""},"All t
 function openAdd(kind="preference",text=""){returnTo=document.activeElement;$("#t-err").hidden=true;$("#t-text").value=text;document.querySelector(`[name=tk][value=${kind}]`).checked=true;places();$("#add").showModal();$("#t-text").focus()}
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openAdd());
 $("#tell").onsubmit=async e=>{e.preventDefault();const t=$("#t-text").value.trim(),k=document.querySelector("[name=tk]:checked").value,p=$("#t-scope").value,E=$("#t-err");E.hidden=true;
- try{const j=await api("/api/do",{action:"save",title:t,kind:k,mistake:k==="lesson"?"I got this wrong before, and you corrected me":undefined,scope:p?"project":"global",project:p});D=j;tieKnot(j.result);tab=k==="lesson"?"oops":"know";$("#q").value="";closeFind(false);$("#t-text").value="";$("#add").close();render(true);toast(j.items.find(x=>x.slug===j.result)?.redacted?"Got it. I took out the password to keep you safe":"Got it. I'll remember that",()=>run("delete",{slug:j.result},"OK. I forgot it again"));if(innerWidth>700)$(`[data-slug="${CSS.escape(j.result)}"]`)?.scrollIntoView({block:"center"})}
+ try{const j=await api("/api/do",{action:"save",title:t,kind:k,mistake:k==="lesson"?"I got this wrong before, and you corrected me":undefined,scope:p?"project":"global",project:p});D=j;tieKnot(j.result);tab=k==="lesson"?"oops":"know";$("#t-text").value="";$("#add").close();render(true);toast(j.items.find(x=>x.slug===j.result)?.redacted?"Got it. I took out the password to keep you safe":"Got it. I'll remember that",()=>run("delete",{slug:j.result},"OK. I forgot it again"));if(innerWidth>700)$(`[data-slug="${CSS.escape(j.result)}"]`)?.scrollIntoView({block:"center"})}
  catch(x){if(x.message!=="closed"){E.textContent=x.message;E.hidden=false;$("#t-text").focus()}}};
 $("#t-text").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#tell").requestSubmit()}};
 
@@ -561,21 +576,45 @@ $("#t-text").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.pr
 function edit(i){editing=i;returnTo=document.activeElement;$("#f-title").value=say(i);$("#f-body").value=i.body===i.title?"":i.body;$("#f-bodyw").hidden=!$("#f-body").value;$("#f-fit").hidden=$("#f-err").hidden=true;fill($("#f-scope"),i.scope==="project"?i.project:"");$("#f-where").hidden=!D.projects.length;if(i.kind==="project")$("#f-scope").options[0].remove();$("#form").showModal();$("#f-title").focus()}
 $("#form").oninput=()=>{const b=$("#f-body").value;$("#f-fit").hidden=!b||$("#f-title").value.trim()===say(editing)||b!==editing.body};
 $("#form form").onsubmit=async e=>{e.preventDefault();const i=editing,t=$("#f-title").value.trim(),same=t===say(i),p=$("#f-scope").value;
- try{const j=await api("/api/do",{action:"save",slug:i.slug,title:same?i.title:t,plain:same?i.plain:"",body:$("#f-body").value,why:i.note,kind:i.kind,scope:p?"project":"global",project:p});D=j;tab=mistake(i)?"oops":"know";$("#q").value="";closeFind(false);$("#form").close();render(true);toast(j.items.find(x=>x.slug===i.slug)?.redacted&&!i.redacted?"Saved. I took out the password to keep you safe":"Saved. I'll go by that from now on");const x=$(`[data-slug="${CSS.escape(i.slug)}"]`);x?.scrollIntoView({block:"center"});x?.querySelector("button")?.focus({preventScroll:true})}
+ try{const j=await api("/api/do",{action:"save",slug:i.slug,title:same?i.title:t,plain:same?i.plain:"",body:$("#f-body").value,why:i.note,kind:i.kind,scope:p?"project":"global",project:p});D=j;tab=mistake(i)?"oops":"know";$("#form").close();render(true);toast(j.items.find(x=>x.slug===i.slug)?.redacted&&!i.redacted?"Saved. I took out the password to keep you safe":"Saved. I'll go by that from now on");const x=$(`[data-slug="${CSS.escape(i.slug)}"]`);x?.scrollIntoView({block:"center"});x?.querySelector("button")?.focus({preventScroll:true})}
  catch(x){if(x.message!=="closed"){$("#f-err").textContent=x.message;$("#f-err").hidden=false;$("#f-title").focus()}}};
 // Erase for good
 function sure(i){returnTo=document.activeElement;$("#sx").textContent=`“${say(i)}” will be gone from this computer. You can't bring it back.`;$("#s-ok").onclick=async()=>{$("#sure").close();await run("purge",{slug:i.slug},"It's gone for good");focusMain()};$("#sure").showModal()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>{if(returnTo?.isConnected)returnTo.focus()}));
-$("#q").oninput=()=>{open=null;render()};
-// The search opens from one icon button beside the heading. Escape clears it and closes it. An empty field closes when you leave it; a field with words stays open.
-const fbtn=$("#fbtn"),fwrap=$("#find"),fq=$("#q"),fOpen=()=>fwrap.classList.contains("open");
-function openFind(){if(fOpen())return;fwrap.classList.add("open");fbtn.setAttribute("aria-expanded","true");fq.focus({preventScroll:true})}
-function closeFind(back){if(!fOpen())return;fwrap.classList.remove("open");fbtn.setAttribute("aria-expanded","false");if(back)fbtn.focus({preventScroll:true})}
-// Pressing the button while the field is open must not drop focus first, or the field would close and reopen.
-fbtn.onmousedown=e=>{if(fOpen())e.preventDefault()};
-fbtn.onclick=()=>{if(!fOpen())openFind();else if(fq.value)fq.focus({preventScroll:true});else closeFind(true)};
-fq.onblur=()=>{if(!fq.value)closeFind(false)};
-fq.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();fq.value="";open=null;closeFind(true);render()}};
+// Search: opens over the blurred page. Memories with the words come first, then those close in meaning, then forgotten ones.
+const fbtn=$("#fbtn"),fq=$("#q"),hits=$("#hits"),LOOSE=.15,NEARLY=.1;let kin=null,nearFor="",pick=0,rows=[],nearT=0,slow=false;
+const hay=i=>i._s??=[say(i),i.title,i.body,i.quote,i.mistake,i.note,i.project&&base(i.project),...i.when].join("\n").toLowerCase(),wordsOf=t=>t.trim().toLowerCase().split(/\s+/).filter(Boolean);
+// The same text with every searched word marked.
+function lit(t,w){const low=t.toLowerCase(),on=new Uint8Array(t.length);if(low.length===t.length)for(const x of w)for(let p=low.indexOf(x);p>=0;p=low.indexOf(x,p+x.length))on.fill(1,p,p+x.length);
+ const out=[];for(let a=0,b;a<t.length;a=b){for(b=a+1;b<t.length&&on[b]===on[a];)b++;out.push(on[a]?h("mark",{},t.slice(a,b)):t.slice(a,b))}return out}
+// When the words are not in the sentence itself, the place where they are is shown under it.
+function where(i,w){const s=show(i).toLowerCase();if(w.every(x=>s.includes(x)))return null;const x=w.find(x=>!s.includes(x));
+ for(const t of[i.mistake,i.quote,i.title,i.body,i.note,...i.when].filter(Boolean).map(t=>tidy(t).replace(/\s+/g," "))){const p=t.toLowerCase().indexOf(x);if(p<0)continue;
+  const a=p>45?t.indexOf(" ",p-45)+1:0,b=Math.min(t.length,p+x.length+70);return h("p",{},a?"…":"",...lit(t.slice(Math.min(a,p),b),w),b<t.length?"…":"")}return null}
+function hitRow(i,w){const past=i.status==="archived",wait=!past&&asks(i),note=wait?"Waiting for your answer":i.scope==="project"?"Only for your “"+base(i.project)+"” project":"";
+ return h("div",{class:"hit"+(past?" past":wait?" wait":""),role:"option","data-key":i.slug,onclick:()=>choose(i),onmousemove:e=>{const k=rows.indexOf(e.currentTarget);if(k!==pick)mark1(k)}},h("p",{class:"say"},lit(show(i),w)),where(i,w),note?h("p",{},note):null)}
+function mark1(k,see){pick=k;rows.forEach((r,j)=>{r.id="hit-"+j;r.setAttribute("aria-selected",String(j===k))});if(rows[k]){fq.setAttribute("aria-activedescendant","hit-"+k);if(see)rows[k].scrollIntoView({block:"nearest"})}else fq.removeAttribute("aria-activedescendant")}
+function seek(){const w=wordsOf(fq.value),order=(a,b)=>b.pinned-a.pinned||(b.reviewed||b.created)-(a.reviewed||a.created);
+ if(!w.length){hits.hidden=true;hits.replaceChildren();rows=[];mark1(-1);fq.setAttribute("aria-expanded","false");$("#found").textContent="";return}
+ const all=D.items.filter(i=>w.every(x=>hay(i).includes(x))),live=all.filter(i=>i.status!=="archived"),past=all.filter(i=>i.status==="archived"),inS=i=>w.every(x=>show(i).toLowerCase().includes(x));
+ live.sort((a,b)=>inS(b)-inS(a)||order(a,b));past.sort((a,b)=>b.created-a.created);
+ // Close in meaning: clearly closer than chance, and nearly as close as the closest one.
+ const best=kin?Math.max(...Object.values(kin)):0,like=kin?D.items.filter(i=>i.status!=="archived"&&!all.includes(i)&&kin[i.slug]>=Math.max(LOOSE,best-NEARLY)).sort((a,b)=>kin[b.slug]-kin[a.slug]).slice(0,4):[];
+ const waiting=nearFor!==fq.value.trim(),group=(t,x)=>x.length?[h("h3",{role:"presentation"},t),...x.map(i=>hitRow(i,w))]:[],found=live.length+like.length+past.length;if(!found&&waiting&&!slow){rows=[];mark1(-1);return}
+ const kids=found?[...group(live.length===1?"One memory with this":live.length+" memories with this",live),...group(live.length?"About something similar":"No exact match, but these are about something similar",like),...group("Things I've forgotten",past)]:[h("p",{class:"seek-none"},waiting?"Still looking…":"I don't remember anything about that. Try a different word.")];
+ const was=rows[pick]?.dataset.key;hits.hidden=false;hits.replaceChildren(...kids);rows=[...hits.querySelectorAll(".hit")];fq.setAttribute("aria-expanded",String(!!found));
+ mark1(found?Math.max(0,waiting?0:rows.findIndex(r=>r.dataset.key===was)):-1);if(!waiting)$("#found").textContent=found?n(found,"One memory found","# memories found"):"Nothing found"}
+// Words are looked up here at once. Meaning is asked of the app, on this computer, and joins a moment later.
+// Just after a quiet spell the meaning part needs a few seconds to wake, so it is asked again for a while.
+function meaning(go=0){const t=fq.value.trim();clearTimeout(nearT);slow=go>0;if(t.length<3){kin=null;nearFor=t;return}
+ nearT=setTimeout(async()=>{const j=await api("/api/find",{text:t}).catch(()=>null);if(fq.value.trim()!==t||!$("#seek").open)return;if(j?.on&&!j.near&&go<16){if(go===2||go===8)wake();slow=true;seek();meaning(go+1);return}kin=j?.near||null;nearFor=t;seek()},go?500:70)}
+const wake=()=>api("/api/find",{text:""}).catch(()=>{});
+function choose(i){returnTo=null;$("#seek").close();jump(i)}
+fbtn.onclick=()=>{returnTo=fbtn;fq.value="";kin=null;nearFor="";seek();$("#seek").showModal();fq.focus();wake()};
+fq.oninput=()=>{meaning();hits.scrollTop=0;seek()};
+fq.onkeydown=e=>{if(e.isComposing)return;const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d&&rows.length){e.preventDefault();mark1((pick+d+rows.length)%rows.length,true)}else if(e.key==="Enter"){e.preventDefault();const i=D.items.find(x=>x.slug===rows[pick]?.dataset.key);if(i)choose(i)}};
+// Pressing the blurred page closes the search.
+$("#seek").onclick=e=>{if(e.target===$("#seek"))$("#seek").close()};
 
 // Code helper (Serena): switch it on or off for each project folder
 const hkey=p=>p.replace(/\\/g,"/").replace(/\/+$/,"").toLowerCase();
@@ -663,7 +702,7 @@ if(store.theme)R.dataset.theme=store.theme;lamp();matchMedia("(prefers-color-sch
 function turn(b,to){const dk=to==="dark",inc=b.querySelector(dk?".ico-sun":".ico-moon"),out=b.querySelector(dk?".ico-moon":".ico-sun");move(out,[{opacity:1,transform:"none"},{opacity:0,transform:"rotate(40deg)"}],200);move(inc,[{opacity:0,transform:"rotate(-40deg)"},{opacity:1,transform:"none"}],200)}
 document.querySelectorAll(".theme").forEach(b=>b.onclick=()=>{const next=dark()?"light":"dark",vt=!!document.startViewTransition&&!calm(),apply=()=>{R.classList.add("recolour");R.dataset.theme=store.theme=next;lamp();getComputedStyle(R).color;requestAnimationFrame(()=>requestAnimationFrame(()=>R.classList.remove("recolour")));if(!vt)turn(b,next)};if(vt)document.startViewTransition(apply).ready.catch(()=>{});else apply()});
 
-const bare=d=>JSON.stringify({m:d.moments,i:d.items.map(({_s,...x})=>x),r:d.repeats,p:d.projects});
+const bare=d=>JSON.stringify({m:d.moments,i:d.items.map(({_s,_w,...x})=>x),r:d.repeats,p:d.projects});
 // The page follows changes made elsewhere: it asks every few seconds whether anything changed, and only then reads it again.
 // Reading tidies the files, which changes the mark, so the mark is taken once more afterwards. Coming back to the window always reads.
 let mark="",asking=false;const occupied=()=>busy||!!document.querySelector("dialog[open]")||document.activeElement?.tagName==="TEXTAREA";

@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
+use crate::hook;
 use crate::serena::Helper;
 use threadline::engine::{self as e, Engine, Say, list, notes, num, s, yes};
 use threadline::{text, wording};
@@ -343,6 +344,13 @@ impl Page {
             ("POST", "/api/pick") => return helper(self.helper.pick(), 400),
             ("POST", "/api/ticket") => self.ticket().map(|t| json!({ "ticket": t })),
             ("GET", "/api/data") => self.view(),
+            ("POST", "/api/find") => {
+                let ask = serde_json::from_slice::<Value>(&r.body).unwrap_or_default();
+                let on = hold(&self.engine).0.qmd().is_some();
+                Ok(
+                    json!({ "on": on, "near": on.then(|| hook::near(&self.store, s(&ask, "text"))).flatten() }),
+                )
+            }
             ("POST", "/api/do") => {
                 let Ok(ask) = serde_json::from_slice::<Value>(&r.body) else {
                     return error(400, "Not understood");
