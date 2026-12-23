@@ -2,6 +2,7 @@
 //! Listens on 127.0.0.1 only, needs a per-launch token, and closes itself when no page is open.
 
 use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -62,8 +63,10 @@ pub fn open(args: &[String]) -> Result<(), String> {
     let quiet = args.iter().any(|a| a == "--no-open");
     let engine = Engine::new()?;
     let run = engine.state().join("ui.json");
-    // Already running: just bring up another window.
-    if let Some((port, code)) = fs::read(&run).ok().and_then(|f| another(&f)) {
+    let build = build();
+    // Already running: just bring up another window. One left by another version is replaced instead: it
+    // still shows its own old page, and closes when it sees that the file is no longer its own.
+    if let Some((port, code)) = fs::read(&run).ok().and_then(|f| another(&f, &build)) {
         show(port, &code, quiet);
         return Ok(());
     }
@@ -93,7 +96,7 @@ pub fn open(args: &[String]) -> Result<(), String> {
     }
     e::write_atomic(
         &run,
-        &json!({ "port": port, "token": page.token, "pid": pid }).to_string(),
+        &json!({ "port": port, "token": page.token, "pid": pid, "build": build }).to_string(),
         false,
     )
     .map_err(|e| e.to_string())?;
@@ -123,9 +126,20 @@ pub fn open(args: &[String]) -> Result<(), String> {
     }
 }
 
-/// Asks a page that is already running for a new one-time code.
-fn another(file: &[u8]) -> Option<(u16, String)> {
+/// Tells one build of this program from another, even when both have the same version number.
+fn build() -> String {
+    env::current_exe()
+        .and_then(fs::read)
+        .map(|program| format!("{:x}", Sha256::digest(program)))
+        .unwrap_or_default()
+}
+
+/// Asks a page that is already running, from this same build, for a new one-time code.
+fn another(file: &[u8], build: &str) -> Option<(u16, String)> {
     let r: Value = serde_json::from_slice(file).ok()?;
+    if s(&r, "build") != build {
+        return None;
+    }
     let port = u16::try_from(r["port"].as_u64()?).ok()?;
     let mut link =
         TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_millis(300))

@@ -5,6 +5,7 @@ The page mark, the favicon (both drawn inside app/ui.html) and the program icon 
 - Signature: the threadline at the top of Memories (one knot per memory, oldest to newest, click to jump) and the same thread
   running down the list. Sure = solid thread and filled knot; unsure = dashed thread, open knot; forgotten = faded.
   A memory's story (learned, confirmed, changed) is its own short thread.
+  The top thread always fits the width and never scrolls: knots move closer, shrink from 28px to 18px, then wrap onto another row.
 - Colour (light / dark): ground #f4f4f5 / #151517; surface #ffffff / #1e1e22; raised #ffffff / #28282e; ink #1c1c1f / #ececef;
   soft ink #4f4f57 / #b3b3bb; faint ink #66666f / #9c9ca6; edge #8a8a93 / #6f6f78; lines are ink at 12% (light) or 14% (dark).
 - Logo pink (the thread, knots, filled buttons): #d23366 / #ee5b88. Pink text and links: #b8235a / #ff8fb3 (for small-text contrast).

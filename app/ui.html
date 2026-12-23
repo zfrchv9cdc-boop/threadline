@@ -98,13 +98,13 @@ input[type=radio]:active{transform:scale(.9)}
 /* Threadline: one knot per memory, oldest to newest */
 .threadline{margin:0 0 40px}
 .tl-help{color:var(--soft);font-size:15px;margin-bottom:14px;max-width:44em;text-wrap:pretty}
-.tl{overflow-x:auto;padding-top:2px}
-.tl-track{position:relative;height:72px;min-width:100%}
+.tl{padding-top:2px}
+.tl-track{position:relative}
 .tl-line{position:absolute;left:0;top:0;overflow:visible}
 .tl-line line{stroke:var(--thread);stroke-width:3;stroke-linecap:round}
-.tl-k{position:absolute;top:36px;width:28px;height:28px;margin:-14px 0 0 -14px;padding:0;min-height:0;border-radius:50%;background:var(--thread);border:3px solid var(--thread);transition:transform var(--quick) var(--out)}
+.tl-k{--k:28px;position:absolute;width:var(--k);height:var(--k);margin:calc(var(--k)/-2) 0 0 calc(var(--k)/-2);padding:0;min-height:0;border-radius:50%;background:var(--thread);border:3px solid var(--thread);transition:transform var(--quick) var(--out)}
 .tl-k.wait{background:var(--surface)}
-.tl-k::before{content:"";position:absolute;inset:-12px}
+.tl-k::before{content:"";position:absolute;inset:-12px calc(var(--gap)/-2 - 3px)}
 .tl-k:hover,.tl-k:focus-visible{transform:scale(1.2)}
 .tl-k:active{transform:scale(.95)}
 .tl-k.tie{animation:tie .36s var(--out)}
@@ -518,20 +518,25 @@ function groups(a){return [["How you like things done",i=>i.kind==="preference"]
 // The reading line changes at once and only eases in, so sweeping across knots does not flicker.
 function setRead(el,t){if(el.textContent===t)return;el.textContent=t;el.getAnimations().forEach(a=>a.cancel());move(el,[{opacity:.5},{opacity:1}],100)}
 // The thread across the top of Memories: one knot per active memory, oldest to newest.
-function threadline(L,how){const cw=$("#out").clientWidth||640,span=Math.max(cw,L.length*34+68),x=k=>L.length>1?34+k*(span-68)/(L.length-1):span/2;
- // What is on screen now: where each knot was, and where the reader had scrolled. Only a change to the memories (how "list") moves knots.
- const prev=$("#out > .threadline:not(.ghost)"),glide=how==="list"&&!!prev,was=new Map(),keep=prev?.querySelector(".tl")?.scrollLeft;
- if(prev)prev.querySelectorAll(".tl-k[data-knot]").forEach(b=>was.set(b.dataset.knot,parseFloat(b.style.left)));
- const track=h("div",{class:"tl-track"}),line=sv("svg",{class:"tl-line",width:span,height:72,"aria-hidden":"true"}),read=h("p",{class:"tl-read"},matchMedia("(hover:hover)").matches?"Point at a knot to read it. Click it to go to that memory.":"Tap a knot to go to that memory.");
- track.style.width=span+"px";
- const knots=L.map((i,k)=>{if(k)line.append(sv("line",{x1:x(k-1),y1:36,x2:x(k),y2:36,...(asks(i)?{"stroke-dasharray":"6 6"}:{})}));
+const active=()=>D.items.filter(knows).sort((a,b)=>a.created-b.created);
+function threadline(L,how){// Always fits the width: knots move closer, then get smaller, and only then wrap onto another row.
+ const span=$("#out").clientWidth||640,pad=20,rows=Math.ceil(L.length/(Math.floor((span-2*pad)/26)+1)),per=Math.ceil(L.length/rows),step=per>1?(span-2*pad)/(per-1):0,size=per>1?Math.min(28,Math.max(18,step-8)):28,high=72+(rows-1)*44;
+ const x=k=>per>1?pad+k%per*step:span/2,y=k=>36+Math.floor(k/per)*44;
+ // What is on screen now: where each knot was. Only a change to the memories (how "list") moves knots.
+ const prev=$("#out > .threadline:not(.ghost)"),glide=how==="list"&&!!prev,was=new Map();
+ if(prev)prev.querySelectorAll(".tl-k[data-knot]").forEach(b=>was.set(b.dataset.knot,[parseFloat(b.style.left),parseFloat(b.style.top)]));
+ const track=h("div",{class:"tl-track"}),line=sv("svg",{class:"tl-line",width:span,height:high,"aria-hidden":"true"}),read=h("p",{class:"tl-read"},matchMedia("(hover:hover)").matches?"Point at a knot to read it. Click it to go to that memory.":"Tap a knot to go to that memory.");
+ track.style.height=high+"px";
+ const knots=L.map((i,k)=>{if(k%per)line.append(sv("line",{x1:x(k-1),y1:y(k),x2:x(k),y2:y(k),...(asks(i)?{"stroke-dasharray":"6 6"}:{})}));
   const b=h("button",{class:"tl-k"+(asks(i)?" wait":"")+(i.slug===tieSlug?" tie":""),type:"button","aria-label":show(i),"data-knot":i.slug,onmouseenter:()=>setRead(read,show(i)),onfocus:()=>setRead(read,show(i)),onclick:()=>jump(i)});
-  b.style.left=x(k)+"px";return b});
+  b.style.left=x(k)+"px";b.style.top=y(k)+"px";b.style.setProperty("--k",size+"px");b.style.setProperty("--gap",Math.min(18,Math.max(0,step-size))+"px");return b});
  track.append(line,...knots);
- // A page that is shown starts at the newest end; a rebuild keeps the reader's place. Survivors glide to their new knot place, new knots fade in.
- requestAnimationFrame(()=>{const t=track.parentElement;if(!t)return;t.scrollLeft=keep??t.scrollWidth;if(!glide)return;
-  knots.forEach((b,k)=>{const from=was.get(L[k].slug),dx=from-x(k);if(from===undefined)move(b,[{opacity:0},{opacity:1}],200);else if(Math.abs(dx)>1)move(b,[{transform:`translateX(${dx}px)`},{transform:"none"}],280,GLIDE)})});
+ // Survivors glide to their new knot place, new knots fade in.
+ if(glide)requestAnimationFrame(()=>{if(!track.parentElement)return;
+  knots.forEach((b,k)=>{const from=was.get(L[k].slug);if(!from)return move(b,[{opacity:0},{opacity:1}],200);const dx=from[0]-x(k),dy=from[1]-y(k);if(Math.abs(dx)+Math.abs(dy)>1)move(b,[{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],280,GLIDE)})});
  return h("section",{class:"threadline","aria-label":"Your memories, oldest to newest"},h("p",{class:"tl-help"},"Each knot is one thing I remember, from oldest to newest. A filled knot is sure. An open knot on a dashed thread is still waiting for your answer."),h("div",{class:"tl"},track),h("div",{class:"tl-dates"},h("span",{},dy.format(L[0].created)),L.length>1?h("span",{},dy.format(L.at(-1).created)):null),read)}
+// The window was made wider or narrower: lay the knots out again.
+let laid=0;new ResizeObserver(([e])=>{const w=Math.round(e.contentRect.width),old=$("#out > .threadline:not(.ghost)");if(w===laid||!old)return;laid=w;const on=document.activeElement?.dataset?.knot,said=old.querySelector(".tl-read").textContent,now=threadline(active());now.querySelector(".tl-read").textContent=said;old.replaceWith(now);if(on)now.querySelector(`[data-knot="${CSS.escape(on)}"]`)?.focus({preventScroll:true})}).observe($("#out"));
 // Goes to a memory on whichever page it is listed, and highlights it.
 function jump(i){const want=i.status==="archived"?"bin":asks(i)?"ask":mistake(i)?"oops":"know",sel=`[data-slug="${CSS.escape(i.slug)}"]`,moved=tab!==want||!$(sel);
  // A page change goes straight there; within the same page the list scrolls smoothly (at once when motion is reduced)
@@ -562,7 +567,7 @@ function render(flow=false){const know=D.items.filter(i=>knows(i)&&!i.reason),qs
  else if(tab==="oops"){const x=D.items.filter(i=>knows(i)&&mistake(i)).sort(sort),m=qs.filter(mistake).length;k=[...(x.length?[h("p",{class:"intro"},"These went wrong before. Here is what I do now instead."),...x.map(item)]:none(m?"Nothing I'm sure of yet":"No mistakes noted yet","When I get something wrong and you correct me, you'll see here what I do differently.")),m?h("p",{class:"intro"},n(m,"I think I've learned one more thing from a mistake. ","I think I've learned # more things from mistakes. "),h("button",{class:"link",onclick:()=>go("ask")},n(m,"Check if it's right","Check if they're right"))):null].filter(Boolean)}
  else if(tab==="bin"){const x=bin.sort((a,b)=>(b.history.at(-1)?.at||0)-(a.history.at(-1)?.at||0));k=x.length?[h("p",{class:"intro"},"I don't use anything on this page. You can bring something back or erase it for good."),...x.map(lost)]:none("Nothing here","When you ask me to forget something, it waits here in case you change your mind.")}
  else{const x=D.items.filter(i=>knows(i)&&!mistake(i)).sort(sort);k=x.length?groups(x):none("I don't know much about you yet","Tell me one thing you like, such as “Keep answers short”.");
-  if(all)k.unshift(threadline(D.items.filter(knows).sort((a,b)=>a.created-b.created),how))}
+  if(all)k.unshift(threadline(active(),how))}
  swap(O,k,how,dir)}
 function places(){$("#t-where").hidden=!D.projects.length;fill($("#t-scope"),$("#t-scope").value)}
 // Each project shows its folder name. If two share one, each shows the least of its path that tells it apart (for example "work/app" and "old/app").

@@ -125,6 +125,14 @@ test("the new routes are as private as the old ones, and say when there is no co
     assert.equal((await call("/api/helper", "not json")).status, 400);
   });
 });
+test("opening again joins the page that is running, unless an older version left it behind", async () => {
+  const run = path.join(root, "memory", ".state", "ui.json");
+  const start = () => { const c = spawn(installed, ["open", "--no-open"], { env: { ...env, THREADLINE_UI_IDLE_MS: "4000" } }), closed = new Promise((ok) => c.on("close", ok)); return new Promise((ok) => { let s = ""; c.stdout.on("data", (d) => { s += d; if (/#\S+\s/.test(s)) ok({ origin: new URL(s.trim()).origin, closed }); }); }); };
+  const first = await start(), again = await start(); assert.equal(again.origin, first.origin, "the same version is joined"); await again.closed;
+  fs.writeFileSync(run, JSON.stringify({ ...JSON.parse(fs.readFileSync(run)), build: "older" }));
+  const next = await start(); assert.notEqual(next.origin, first.origin, "an older version is not joined"); assert.equal((await fetch(next.origin)).status, 200);
+  await first.closed; await next.closed; // the older page sees that it was replaced, and closes
+});
 // The folder chooser is never opened here: it is a real window.
 test("the code helper is switched through the folder named at setup", { skip: process.platform !== "win32" && "Serena's switch is a PowerShell script" }, async () => {
   const tools = path.join(H, "tools"), project = path.join(H, "shop"), mine = path.join(H, ".claude.json");
