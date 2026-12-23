@@ -300,6 +300,16 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
  .rail{padding:34px calc(24px + env(safe-area-inset-left)) 28px}
  main{padding:56px calc(48px + env(safe-area-inset-right)) 120px 48px}
 }
+/* Wide windows: the page uses all of the space. Memories, questions and projects sit side by side, two or three to a row. */
+@media (min-width:1101px){
+ main{max-width:none}
+ #out,.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(440px,28%),1fr));column-gap:56px;align-content:start}
+ #out>:not(.item,.ask),.plist>.intro{grid-column:1/-1}
+ #out>.ghost{grid-column:auto}
+ h2+.item{border-top:1px solid var(--line)}
+ .ask{align-self:start}
+}
+@media (min-width:1301px){#app{grid-template-columns:292px minmax(0,1fr)}main{padding:56px 72px 110px}}
 /* Phones (up to 700px): a calm top bar, roomy gutters and a one-line bottom bar */
 @media (max-width:700px){
  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
@@ -454,11 +464,11 @@ function swap(O,kids,how,dir=0){const was=new Map();
  if(how==="list")for(const e of O.children)if(!e.classList.contains("ghost")&&!was.has(keyOf(e)))was.set(keyOf(e),[e,e.getBoundingClientRect()]);
  O.getAnimations().forEach(a=>a.cancel());O.replaceChildren(...kids);
  if(how==="page"){move(O,[{opacity:0,transform:`translateY(${dir*8}px)`},{opacity:1,transform:"none"}],200);return}
- if(how!=="list")return;const top=O.getBoundingClientRect().top,now=[...O.children].map(e=>[e,e.getBoundingClientRect()]);
+ if(how!=="list")return;const{top,left}=O.getBoundingClientRect(),now=[...O.children].map(e=>[e,e.getBoundingClientRect()]);
  for(const[e,b]of now){const old=was.get(keyOf(e));was.delete(keyOf(e));if(!old){if(near(b))move(e,[{opacity:0},{opacity:1}],220);continue}
-  const y=old[1].top-b.top;if(Math.abs(y)>1&&(near(b)||near(old[1])))move(e,[{transform:`translateY(${y}px)`},{transform:"none"}],280,GLIDE)}
+  const y=old[1].top-b.top,x=old[1].left-b.left;if(Math.abs(y)+Math.abs(x)>1&&(near(b)||near(old[1])))move(e,[{transform:`translate(${x}px,${y}px)`},{transform:"none"}],280,GLIDE)}
  for(const[e,b]of was.values()){if(!near(b))continue;for(const x of[e,...e.querySelectorAll("[id],[data-slug],[data-why]")]){x.removeAttribute("id");delete x.dataset.slug;delete x.dataset.why}
-  e.classList.add("ghost");e.inert=true;e.style.top=b.top-top+"px";O.append(e);move(e,[{opacity:1},{opacity:0}],130,OUT,{fill:"forwards"}).onfinish=()=>e.remove()}}
+  e.classList.add("ghost");e.inert=true;e.style.top=b.top-top+"px";e.style.left=b.left-left+"px";e.style.width=b.width+"px";O.append(e);move(e,[{opacity:1},{opacity:0}],130,OUT,{fill:"forwards"}).onfinish=()=>e.remove()}}
 const undo=s=>()=>run("undo",{slug:s},"Done. I put it back").then(focusMain),focusMain=()=>$("#list").focus({preventScroll:true});
 const forget=i=>run("delete",{slug:i.slug},"Forgotten. I won't use that any more",undo(i.slug)).then(focusMain);
 function heard(i){const c=i.session?.found&&i.session.first?`, in the chat that began “${brief(i.session.first)}”`:"",w=day(i.created);
@@ -656,7 +666,7 @@ function drawHelper(anim=false){const O=$("#out");if(!O||tab!=="helper")return;c
  x.empty.hidden=ps.length>0||!!H.everywhere;x.find.hidden=ps.length<=8;hList.hidden=!ps.length;
  listUpdate(ps,anim&&!hq)}
 function listUpdate(ps,anim){const top=hList.getBoundingClientRect().top,was=new Map();
- if(anim)for(const r of hList.querySelectorAll(":scope>[data-row]")){r.getAnimations().forEach(a=>a.cancel());was.set(r,r.getBoundingClientRect().top-top)}
+ if(anim)for(const r of hList.querySelectorAll(":scope>[data-row]")){r.getAnimations().forEach(a=>a.cancel());const b=r.getBoundingClientRect();was.set(r,[b.top-top,b.left])}
  const seen=new Map();for(const p of ps){const n=p.name.toLowerCase();seen.set(n,(seen.get(n)||0)+1)}
  const rs=ps.filter(p=>!hq||(p.name+" "+p.inside).toLowerCase().includes(hq)).map(p=>rowFor(p,seen.get(p.name.toLowerCase())>1)),kids=[...rs,HP.nomatch];
  HP.nomatch.hidden=rs.length>0;
@@ -664,7 +674,7 @@ function listUpdate(ps,anim){const top=hList.getBoundingClientRect().top,was=new
  kids.forEach((c,i)=>{if(hList.children[i]!==c)hList.insertBefore(c,hList.children[i]||null)});
  if(!anim)return;const now=hList.getBoundingClientRect().top;
  for(const r of rs){const o=was.get(r);if(o===undefined){move(r,[{opacity:0},{opacity:1}],220);continue}
-  const y=o-(r.getBoundingClientRect().top-now);if(Math.abs(y)>1)move(r,[{transform:`translateY(${y}px)`},{transform:"none"}],280,GLIDE)}}
+  const b=r.getBoundingClientRect(),y=o[0]-(b.top-now),x=o[1]-b.left;if(Math.abs(y)+Math.abs(x)>1)move(r,[{transform:`translate(${x}px,${y}px)`},{transform:"none"}],280,GLIDE)}}
 // One row per project, kept for the life of the page and updated in place.
 function rowFor(p,dup){const k=hkey(p.path);let r=hRows.get(k);
  if(!r){const pn=h("p",{class:"pn"}),st=h("p",{class:"pst"}),where=h("p",{class:"pst"}),

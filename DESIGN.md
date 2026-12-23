@@ -14,7 +14,7 @@ The page mark, the favicon (both drawn inside app/ui.html) and the program icon 
 - Type: Sitka (built into Windows) for headings and for the memories themselves; Familjen Grotesk (bundled) for controls.
   Scale 15 / 17 / 20 / 26 / 36. No all-caps labels, no dot-separated meta lines.
 - Layout: desktop = left rail (logo and name with the light/dark icon, Add a memory, the places, a quiet line at the bottom) + one
-  reading column, left aligned. Search is an icon by the heading, on every page. It opens a round field over the
+  page that fills the window: memories, questions and projects in one, two or three columns as the width allows (check at 2560px too). Search is an icon by the heading, on every page. It opens a round field over the
   blurred page; what it finds is listed just below, and the field never moves. Words first, then similar ideas, then forgotten notes. 700px and narrower: name on top, bottom bar.
 - A memory's story shows every part at once; nothing inside it needs another press.
 - Choice menus open beside the dialog and scroll. Edge misses the mouse wheel there, so app/ui.html moves the list itself (see .opts).
