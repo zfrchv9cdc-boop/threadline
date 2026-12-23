@@ -109,7 +109,7 @@ input[type=radio]:active{transform:scale(.9)}
 .tl-k:active{transform:scale(.95)}
 .tl-k.tie{animation:tie .36s var(--out)}
 .tl-dates{display:flex;justify-content:space-between;gap:16px;margin-top:6px;font-size:15px;color:var(--soft)}
-.tl-read{margin-top:12px;min-height:3.4em;font:400 17px/1.4 var(--text);text-wrap:pretty;overflow-wrap:anywhere}
+.tl-read{margin-top:22px;min-height:2.8em;font:400 21px/1.4 var(--text);text-wrap:pretty;overflow-wrap:anywhere}
 
 #out{position:relative}
 .ghost{position:absolute;left:0;right:0;margin:0!important;pointer-events:none}
@@ -126,6 +126,17 @@ h2+.item{border-top:0}
 .item.tie::after{animation:tie .36s var(--out)}
 /* The jump highlight appears at once and fades out softly when the class goes */
 .item.flash{background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:10px;transition:none}
+/* A memory at rest is only its sentence. The whole row is one button; pressing it opens the rest underneath. */
+.item:has(>.row){padding:0;border-top:0}
+.item:has(>.row)::after{top:30px}
+.row{display:flex;align-items:flex-start;gap:20px;width:100%;padding:24px 12px 24px 46px;border-radius:14px}
+.row .say{flex:1;min-width:0;font-size:21px}
+.row svg{margin-top:4px;color:var(--faint);opacity:.7;transition:transform var(--calm) var(--out),opacity var(--quick) var(--out)}
+.row[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(hover:hover){.row:hover svg{opacity:1;color:var(--ink)}}
+.row:focus-visible{outline-offset:-3px}
+.item>.under:has(>.fold){padding:0 12px 0 46px}
+.fold .why{margin:0 0 6px}.fold>.do{margin-bottom:26px}
 .gone::before{background:var(--faint);opacity:.25}
 .gone::after{background:var(--surface);box-shadow:0 0 0 4px var(--ground),inset 0 0 0 2px var(--faint)}
 .say{font:400 20px/1.4 var(--text);overflow-wrap:anywhere;text-wrap:pretty}
@@ -303,10 +314,10 @@ html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
 /* Wide windows: the page uses all of the space. Memories, questions and projects sit side by side, two or three to a row. */
 @media (min-width:1101px){
  main{max-width:none}
- #out,.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(440px,28%),1fr));column-gap:56px;align-content:start}
+ #out,.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(440px,36%),1fr));column-gap:72px;align-content:start}
  #out>:not(.item,.ask),.plist>.intro{grid-column:1/-1}
  #out>.ghost{grid-column:auto}
- h2+.item{border-top:1px solid var(--line)}
+ h2+.gone{border-top:1px solid var(--line)}
  .ask{align-self:start}
 }
 @media (min-width:1301px){#app{grid-template-columns:292px minmax(0,1fr)}main{padding:56px 72px 110px}}
@@ -486,12 +497,13 @@ function story(i){const hs=[...i.history].reverse().filter((e,x,a)=>!(e.action==
  h("div",{},h("h3",{},"How I learned it"),i.quote?h("p",{class:"said"},h("mark",{},"“"+i.quote+"”")):null,i.note?h("p",{},i.note):null,h("p",{class:"soft"},heard(i)),i.quote&&knows(i)&&i.kind==="preference"?h("p",{class:"soft"},i.again.length?"You said it in more than one chat, so I treat it as a habit.":i.lasting?"You made it clear this should last, not just that once.":"You told me here to always do this."):null,...i.again.map(a=>h("p",{},h("mark",{},"“"+tidy(a.quote)+"”"),h("span",{class:"soft"}," "+day(a.at)))),i.redacted?h("p",{class:"soft"},"This note had a password or key in it. I took it out to keep you safe."):null,i.unproven?h("p",{class:"soft"},"I thought you said this, but I can't find it in your messages."):null),
  h("div",{},h("h3",{},"When I use it"),h("p",{class:"soft"},lasts(i)),i.when.length?h("p",{class:"soft"},"It matters most when it's about: "+i.when.join("; ")+"."):null,h("div",{class:"do"},i.scope==="global"&&(i.pinned||!i.always)?link(i.pinned?"You don't need to keep this in mind every time":"Always keep this in mind",()=>run("pin",{slug:i.slug,on:!i.pinned},i.pinned?"OK. I'll use it when it's useful":"I'll keep that in mind in every chat")):null)),
  i.history.length>1?h("div",{},h("h3",{},"What has changed"),hs.length>1?mini(hs.length):null,h("div",{class:"hist"},hs.map(e=>h("p",{},did(e)+" "+day(e.at))))):null,exact(i,"The exact note I follow"))}
-function item(i){const on=open===i.slug,s=say(i);return h("article",{class:"item"+(i.slug===tieSlug?" tie":""),"data-slug":i.slug},h("p",{class:"say"},show(i)),h("div",{class:"under"},i.mistake?h("p",{},"What went wrong: "+i.mistake):null,i.scope==="project"?h("p",{},"Only for your “"+base(i.project)+"” project"):null,i.pinned?h("p",{},"Always kept in mind"):null,
- h("div",{class:"do"},link("Change",()=>edit(i),"","Change: "+s),link("Forget this",()=>forget(i),"warn","Forget this: "+s),h("button",{class:"link","data-why":i.slug,"aria-expanded":String(on),onclick:()=>unfold(i)},on?"Hide the reason":WHY)),on?h("div",{class:"fold"},story(i)):null))}
-const WHY="Why do you remember this?";
+const CHEV=()=>sv("svg",{viewBox:"0 0 24 24","aria-hidden":"true"},sv("path",{d:"M6 9.5l6 6 6-6"}));
+// Everything about one memory, and what can be done with it.
+const more=i=>h("div",{class:"fold"},story(i),h("div",{class:"do"},link("Change",()=>edit(i),"","Change: "+say(i)),link("Forget this",()=>forget(i),"warn","Forget this: "+say(i))));
+function item(i){const on=open===i.slug;return h("article",{class:"item"+(i.slug===tieSlug?" tie":""),"data-slug":i.slug},h("button",{class:"row",type:"button","data-why":i.slug,"aria-expanded":String(on),onclick:()=>unfold(i)},h("span",{class:"say"},show(i)),CHEV()),h("div",{class:"under"},on?more(i):null))}
 // Unfolds a memory's story in place, and folds away the one that was open.
-function unfold(i){open=open===i.slug?null:i.slug;for(const b of document.querySelectorAll("#out [data-why]")){const on=b.dataset.why===open,under=b.closest(".under");let f=under.querySelector(":scope>.fold");if(on===(b.getAttribute("aria-expanded")==="true"))continue;
-  b.setAttribute("aria-expanded",String(on));b.textContent=on?"Hide the reason":WHY;if(on&&!f){f=h("div",{class:"fold"},story(i));under.append(f)}if(f)fold(f,on,on?null:()=>f.remove())}}
+function unfold(i){open=open===i.slug?null:i.slug;for(const b of document.querySelectorAll("#out [data-why]")){const on=b.dataset.why===open,under=b.parentNode.querySelector(".under");let f=under.querySelector(":scope>.fold");if(on===(b.getAttribute("aria-expanded")==="true"))continue;
+  b.setAttribute("aria-expanded",String(on));if(on&&!f){f=more(i);under.append(f)}if(f)fold(f,on,on?null:()=>f.remove())}}
 
 function ask(i){const s=i.slug,old=D.items.find(x=>x.slug===(i.suggests||i.replaces[0])),c=h("article",{"data-slug":s});
  // The thanks shows at once and the request goes at once; the card stays on "Thank you" for at least 280ms.
@@ -534,7 +546,7 @@ function threadline(L,how){// Always fits the width: knots move closer, then get
  // Survivors glide to their new knot place, new knots fade in.
  if(glide)requestAnimationFrame(()=>{if(!track.parentElement)return;
   knots.forEach((b,k)=>{const from=was.get(L[k].slug);if(!from)return move(b,[{opacity:0},{opacity:1}],200);const dx=from[0]-x(k),dy=from[1]-y(k);if(Math.abs(dx)+Math.abs(dy)>1)move(b,[{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],280,GLIDE)})});
- return h("section",{class:"threadline","aria-label":"Your memories, oldest to newest"},h("p",{class:"tl-help"},"Each knot is one thing I remember, from oldest to newest. A filled knot is sure. An open knot on a dashed thread is still waiting for your answer."),h("div",{class:"tl"},track),h("div",{class:"tl-dates"},h("span",{},dy.format(L[0].created)),L.length>1?h("span",{},dy.format(L.at(-1).created)):null),read)}
+ return h("section",{class:"threadline","aria-label":"Your memories, oldest to newest"},h("p",{class:"tl-help"},"One knot for each memory, oldest to newest."+(L.some(asks)?" An open knot is waiting for your answer.":"")),h("div",{class:"tl"},track),h("div",{class:"tl-dates"},h("span",{},dy.format(L[0].created)),L.length>1?h("span",{},dy.format(L.at(-1).created)):null),read)}
 // The window was made wider or narrower: lay the knots out again.
 let laid=0;new ResizeObserver(([e])=>{const w=Math.round(e.contentRect.width),old=$("#out > .threadline:not(.ghost)");if(w===laid||!old)return;laid=w;const on=document.activeElement?.dataset?.knot,said=old.querySelector(".tl-read").textContent,now=threadline(active());now.querySelector(".tl-read").textContent=said;old.replaceWith(now);if(on)now.querySelector(`[data-knot="${CSS.escape(on)}"]`)?.focus({preventScroll:true})}).observe($("#out"));
 // Goes to a memory on whichever page it is listed, and highlights it.
