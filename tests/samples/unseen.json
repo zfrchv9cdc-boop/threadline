@@ -1,0 +1,59 @@
+{
+  "about": "Invented. Written and saved before the second round of changes, and only run to measure the result. Do not use it to choose settings.",
+  "notes": {
+    "gluten": ["My daughter cannot eat gluten", "choosing a meal for the family", "shopping for groceries"],
+    "invoices": ["Invoices need the order number in the subject line", "sending a bill to a client"],
+    "cache": ["Clear the cache after changing styles, or the old look stays", "a page still looks the same after an edit"],
+    "quiet": ["Do not schedule anything before ten in the morning", "planning my day", "picking a time"],
+    "tenant": ["The tenants in flat two speak only Spanish", "writing to the tenants"],
+    "python": ["This computer has two versions of Python, use the newer one", "running a Python script", "installing a Python package"],
+    "charts": ["Start the axis of a bar chart at zero", "drawing a graph"],
+    "novel": ["The novel is told in the past tense", "writing or editing a chapter"],
+    "budget": ["Ask before anything that costs more than 50 euros", "ordering or buying something"],
+    "passwords": ["Lock an account after five wrong passwords", "building a login page"],
+    "sizes": ["Shrink pictures before putting them on the site", "adding pictures to a website"],
+    "minutes": ["Meeting notes list decisions first, then the discussion", "summing up a meeting"],
+    "running": ["My knee is injured, so no running", "making an exercise plan"],
+    "retry": ["The payment provider sometimes answers twice for one payment", "handling payment messages"],
+    "names": ["Student names must never appear in shared files", "sharing marks or class work"]
+  },
+  "find": [
+    ["what should we have for dinner tonight", "gluten"], ["put together a list for the supermarket", "gluten"], ["pack a lunch box for the school trip", "gluten"],
+    ["bill Harper Ltd for the March work", "invoices"], ["write the mail that goes with this month's charge to the client", "invoices"],
+    ["I changed the colour but the website still shows the old one", "cache"], ["the new font doesn't show up in my browser", "cache"],
+    ["when should I see the dentist on Thursday", "quiet"], ["block two hours for deep work tomorrow", "quiet"], ["find a slot for coffee with Ben", "quiet"],
+    ["tell flat two that the water will be off on Monday", "tenant"], ["put a note about the bins on the renters' doors", "tenant"],
+    ["run the import script", "python"], ["get pandas set up here", "python"], ["why does it say module not found when I start main.py", "python"],
+    ["show the visitors per month as bars", "charts"], ["visualise the poll results", "charts"],
+    ["continue the scene where Clara finds the letter", "novel"], ["polish chapter seven", "novel"], ["write the opening of the next chapter", "novel"],
+    ["get me a new office chair", "budget"], ["renew the domain for another five years", "budget"], ["book the hotel in Vienna", "budget"],
+    ["let people sign in with their email address", "passwords"], ["build the screen where members log in", "passwords"],
+    ["add these holiday snaps to the home page", "sizes"], ["the site needs a banner photo at the top", "sizes"],
+    ["here is the recording of the board call, write it up", "minutes"], ["summarise what the team agreed this morning", "minutes"],
+    ["how can I get fit by the summer", "running"], ["give me a workout for three days a week", "running"],
+    ["save the order when Stripe tells us it was paid", "retry"], ["write the webhook for incoming payments", "retry"],
+    ["post the exam results for the class", "names"], ["send the essays to the other teachers", "names"]
+  ],
+  "nothing": [
+    "what is the speed of light", "write a couplet about winter", "who composed the Four Seasons", "how do you say cheers in Swedish", "next", "sounds good", "what does pragmatic mean", "why is grass green", "put these words in alphabetical order", "what is 7 times 86",
+    "explain what an interface is in Java", "how do I sew on a button", "what's the deepest lake in the world", "find a rhyme for silver", "name the moons of Jupiter", "how do bees make honey", "remove the double spaces", "what is dark matter", "come up with a villain for my comic", "how heavy is an elephant",
+    "write a function that reverses a string", "what does permission denied mean", "turn these bullets into a paragraph", "teach me the basics of poker", "who wrote Frankenstein", "how do I prune roses", "redo", "is a whale a fish", "give me an example of irony", "how many hours is it from London to Sydney",
+    "show the first ten lines of this file", "how do I whistle with my fingers", "explain inflation", "make a small ASCII house", "what's the capital of Bhutan", "how do I iron a shirt", "where is this variable used", "tell me a fun fact", "what are the northern lights", "begin again from the top",
+    "convert 70 fahrenheit to celsius", "what is the difference between git merge and git rebase", "suggest a title for my poem", "how does a zip fastener work", "when was the printing press invented", "write a wedding toast", "what does the word serendipity come from", "add a licence file", "is glass a liquid", "explain the offside rule",
+    "make this text sound friendlier", "how do I care for a cactus", "describe the plot of Hamlet", "swap the first two paragraphs", "who was Ada Lovelace", "list ten animals that start with b", "what's a good opening line for a speech", "how do volcanoes form", "check the grammar here", "thanks a lot"
+  ],
+  "wrong": [
+    "you attached the invoice from May", "I meant the river, not the shop", "the footer is empty now", "careful, that's a different Thomas", "nobody asked you to reorder them", "it's pronounced with a soft g, fix the guide", "you've turned my quotes into plain text", "this reads like a robot, I asked for warm", "there should be two spaces, not one", "clicking on it still does nothing",
+    "you stopped halfway through", "that recipe has eggs in it, I said vegan", "I said metres", "the chart lost its labels", "no, keep the other half", "we moved away from that library months ago", "you're repeating yourself", "that was a rhetorical question", "the summary says he won, but he lost", "my son is seven, not eleven",
+    "you skipped step four", "it rounds down when it should round up", "I asked what, not why", "this one is in the wrong tense", "you closed the ticket and the problem is still there", "could you not rename things on your own", "it's Dr Osei, not Mr", "that's the price without tax, I wanted it with", "you dropped the accents from the names", "why am I seeing the draft on the live site",
+    "the border is back, I had you remove it", "that's half the size I need", "you're a day off", "not the summary, the whole thing", "this ignores everything I wrote about the budget", "I never agreed to that", "falsches Datum, es war der dritte", "ce n'est pas la bonne image", "te has saltado una línea", "hai cancellato il file sbagliato"
+  ],
+  "fine": [
+    "attach the invoice from May", "what is the longest river in France", "fill the footer with links", "write to Thomas", "reorder them by size", "how is gif pronounced", "turn the plain text into quotes", "write it in a warm tone", "use two spaces for indentation", "what happens when I click on it",
+    "stop after the first half", "a vegan recipe without eggs please", "convert it to metres", "give the chart some labels", "keep both halves", "move us to the new library", "repeat the last part", "ask a rhetorical question at the start", "who won the match", "my son is seven, what books would he like",
+    "skip step four", "round the numbers up", "tell me what it does and why", "put the verbs in the past tense", "close the ticket", "rename the variables", "write to Dr Osei", "show the price with tax", "does the font have accents", "put the draft on the live site",
+    "remove the border", "make it half the size", "add one day to the deadline", "give me the whole thing", "here is what I wrote about the budget, comment on it", "do you agree", "der dritte Mai passt gut", "ajoute une image", "salta una línea aquí", "cancella il file vecchio",
+    "my order arrived broken, help me complain", "the bug is that it saves twice, please fix it", "someone changed my schedule, write to them", "the old code ignores errors, rewrite it", "why did Rome fall", "what did Einstein get wrong", "is it rude to say no", "the kids keep fighting, any ideas", "I was wrong about the date, it's the fourth", "sorry, my mistake, here is the right file",
+    "let's undo the last commit and try another way", "the client hates the logo, make three new ones", "I don't understand this sentence", "that's better", "exactly what I wanted", "keep going like this", "it's missing a title, can you think of one", "the printer doesn't work", "not bad at all", "no rush"
+  ]
+}

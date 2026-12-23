@@ -1,0 +1,39 @@
+{
+  "about": "Invented. Written before any change to meaning search, and only run to measure the result. Do not use it to choose settings.",
+  "notes": {
+    "vegetarian": ["Two of the regular guests do not eat meat", "choosing food for guests", "booking a restaurant"],
+    "currency": ["Show prices in pounds", "quoting a price", "comparing costs"],
+    "migrations": ["Every database change needs a way to undo it", "changing a table"],
+    "comments": ["Comments in code should say why, not what", "documenting code"],
+    "emails": ["Emails to the school should be formal", "writing to a teacher"],
+    "print": ["Posters must stay readable in black and white", "designing something to be printed"],
+    "backup": ["Copy the photos to the external drive before moving them", "sorting photos", "freeing up space"],
+    "travel": ["Prefer trains to flights when the trip is under six hours", "planning a trip"],
+    "api": ["The weather service allows only 60 requests an hour", "fetching the forecast"],
+    "essay": ["Essays use British spelling", "writing or checking an essay"],
+    "music": ["Only use music that is free to publish", "adding sound to a video"],
+    "review": ["Point out risks before style when reviewing code", "looking over someone's code"]
+  },
+  "find": [
+    ["where should we take everyone on Friday evening", "vegetarian"], ["plan the menu for the summer party", "vegetarian"], ["which of these laptops is the better deal", "currency"], ["what would a new boiler cost me", "currency"],
+    ["split the name column into first and last", "migrations"], ["we need to store a birthday for each member", "migrations"], ["explain this tricky loop for whoever reads it next", "comments"], ["annotate parser.py", "comments"],
+    ["tell Mr Hughes that Lily is ill today", "emails"], ["ask for a meeting about my son's maths grades", "emails"], ["make a flyer for the jumble sale", "print"], ["lay out the festival programme", "print"],
+    ["my disk is nearly full", "backup"], ["put the holiday pictures into folders by year", "backup"], ["how do I get from Paris to Amsterdam", "travel"], ["a weekend in Edinburgh, what's the best way there", "travel"],
+    ["show tomorrow's temperature on the dashboard", "api"], ["refresh the rain chart every minute", "api"], ["proofread my piece on the French Revolution", "essay"], ["help me write 800 words on Macbeth", "essay"],
+    ["the intro clip feels empty without a soundtrack", "music"], ["find a tune for the closing credits", "music"], ["have a look at Sam's pull request", "review"], ["is this patch ready to merge", "review"]
+  ],
+  "nothing": [
+    "what is the boiling point of nitrogen", "write a riddle about a river", "who discovered penicillin", "say good night in Portuguese", "go on", "perfect", "what does ubiquitous mean", "why is the sea salty", "sort these names", "what is 18 percent of 250",
+    "explain recursion", "how do I sharpen a knife", "what's the longest river in Asia", "give me a word that rhymes with orange", "make a list of the planets", "how does a vaccine work", "delete the empty lines", "what is a black hole", "invent a character for my game", "how long is a marathon",
+    "write a bash loop over all text files", "what does exit code 137 mean", "turn this into a bullet list", "teach me three chess openings", "who wrote Dracula", "how do I grow tomatoes", "undo", "is a tomato a fruit", "generate a random password rule for me", "what time is it in Tokyo",
+    "find the longest line in this file", "how do I learn to juggle", "explain supply and demand", "draw a cat with text characters", "what's the capital of Mongolia", "how do I fold a fitted sheet", "search the repo for TODO", "give me a tongue twister", "tell me about octopuses", "start over"
+  ],
+  "wrong": [
+    "you swapped the two columns", "I meant next month", "the photo is upside down now", "hold on, that's my personal address", "I never said to send it", "it says 2019, it should be 2020", "you translated the names too, they should stay", "this is twice as long as I wanted", "why are there four of them", "the link still goes to the old page",
+    "you forgot the attachment", "that's yesterday's list", "didn't I ask for a table", "you cut off the ending", "questo è sbagliato", "dat bedoelde ik niet"
+  ],
+  "fine": [
+    "swap the two columns", "do the same for next month", "turn the photo upside down", "send it to my work address", "you can send it now", "change 2019 to 2020", "translate the names too", "make it twice as long", "I need four of them", "link to the new page",
+    "add the attachment", "show me yesterday's list", "can I have that as a table", "write an ending", "puoi riassumere questo testo", "what did people get wrong about Columbus", "good, next one", "my flight was cancelled, write to the airline", "check the sums on this invoice", "I like the second one more"
+  ]
+}

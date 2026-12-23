@@ -1,0 +1,46 @@
+{
+  "about": "Invented. Used to choose how meaning search decides. Results on this set say nothing about how well it works for you: see final.json.",
+  "notes": {
+    "allergy": ["Recipes must not contain nuts", "suggesting food", "planning a dinner"],
+    "metric": ["Give measurements in metric units", "giving a size or distance"],
+    "branch": ["Make a separate branch before changing code", "starting a code change", "fixing a bug"],
+    "secrets": ["Read keys from environment variables instead of writing them in the code", "connecting to an outside service"],
+    "slides": ["Presentations should have at most ten slides", "preparing a talk", "making a deck"],
+    "phone": ["Check every page at phone width too", "changing the look of a web page"],
+    "sources": ["Name the source for every number in a report", "writing a report with figures"],
+    "sheets": ["Keep the original sheet and put changes in a copy", "editing a spreadsheet"],
+    "timezone": ["Meeting times are in Lisbon time", "scheduling a meeting", "sending an invitation"],
+    "deps": ["Ask before adding a new package", "adding a library to a project"],
+    "voice": ["Video scripts should sound like someone talking, not like an essay", "writing narration"],
+    "deploy": ["Never release on a Friday", "putting a new version online"],
+    "logs": ["The server writes its logs to the journal, not to a file", "finding out why the server failed"],
+    "alt": ["Describe every image in words for people who cannot see it", "adding pictures to a page"],
+    "legal": ["Contracts go to Marta before they are signed", "handling an agreement"],
+    "kids": ["Explain things to the class as if they were nine years old", "preparing a lesson"]
+  },
+  "find": [
+    ["what could I cook for six people on Saturday", "allergy"], ["ideas for a birthday cake", "allergy"], ["how tall should the bookshelf be", "metric"], ["how far is the station from the hotel", "metric"],
+    ["the login form crashes on empty input, sort it out", "branch"], ["refactor the payment module", "branch"], ["hook this up to the Stripe API", "secrets"], ["send texts through Twilio when an order ships", "secrets"],
+    ["I'm speaking at the conference next month, help me prepare", "slides"], ["turn this outline into a PowerPoint", "slides"], ["the menu looks cramped, give it more room", "phone"], ["redesign the landing page", "phone"],
+    ["summarise last year's sales for the board", "sources"], ["write up how unemployment changed since 2010", "sources"], ["remove the duplicate rows from customers.xlsx", "sheets"], ["add a totals column to the budget file", "sheets"],
+    ["set up a call with the Toronto team on Tuesday", "timezone"], ["when can we all get together next week", "timezone"], ["is there something that parses dates for us in Node", "deps"], ["use a charting library for this", "deps"],
+    ["draft the voiceover for the volcano film", "voice"], ["write what the presenter says in the opening scene", "voice"], ["ship version 2.3", "deploy"], ["push this live", "deploy"],
+    ["the site has been returning 502 since this morning", "logs"], ["why did the backend stop last night", "logs"], ["put the team photos on the about page", "alt"], ["add a gallery of our products", "alt"],
+    ["the landlord sent the new lease, have a look", "legal"], ["is this NDA fine", "legal"], ["how would I teach fractions", "kids"], ["make a worksheet about volcanoes", "kids"]
+  ],
+  "nothing": [
+    "what's the tallest mountain in Africa", "write a haiku about rain", "who painted Guernica", "translate thank you into Japanese", "tell me a joke", "continue", "yes, do that", "looks good", "what does ephemeral mean", "how do magnets work",
+    "count the words in this paragraph", "rename notes.txt to ideas.txt", "list the files in this folder", "what is the square root of 1764", "recommend a science fiction book", "explain photosynthesis", "how do I tie a bow tie", "what year did the Berlin Wall fall", "give me a synonym for happy", "make this sentence shorter",
+    "write a regular expression that matches postcodes", "what does this function return", "explain how a hash table works", "write a poem for my grandmother", "compare Python and Ruby", "what is the difference between TCP and UDP", "help me choose a name for my boat", "is seven a prime number", "how many days until spring", "play twenty questions with me",
+    "fix the spelling in this text", "how do I get wine out of a carpet", "what's a good stretch for a sore back", "tell me about the Roman aqueducts", "print hello world in Rust", "convert this list to JSON", "who won the 1998 world cup", "suggest a film for tonight", "what is a mortgage", "stop",
+    "how do I reset my router", "write a thank you note to my neighbour", "why do cats purr", "what's the plural of octopus", "sum the numbers from 1 to 100", "show me the last three commits", "open the settings", "how do planes stay in the air"
+  ],
+  "wrong": [
+    "you put it in the wrong place", "I wanted the short version", "where did my heading go", "no no, the other tab", "it's still crashing", "that isn't the file I gave you", "we agreed on Thursday, not Friday", "you left out the last two names", "please read what I wrote again", "this has nothing to do with my question",
+    "I said no emojis", "you changed the numbers", "the old version was better", "again with the long dashes", "ce n'est pas ce que j'ai demandé", "wieder falsch"
+  ],
+  "fine": [
+    "put it in the other folder", "a short version please", "add a heading", "open the other tab", "does it crash on Windows", "here is the file", "move the meeting to Friday", "add two more names", "read this and tell me what you think", "one more question",
+    "add some emojis", "change the numbers in row 4", "compare it with the old version", "what is an em dash", "peux-tu traduire ceci", "write a complaint about a late train", "that works, thanks", "try it without the border", "the client wasn't happy, what should I tell them", "is this wrong or right"
+  ]
+}
